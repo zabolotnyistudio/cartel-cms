@@ -9,12 +9,13 @@ type Props = {
   locale: string
   vacancies: { id: number; title: string }[]
   defaultVacancy?: string
+  /** максимальний розмір резюме, МБ (сервер перевіряє те саме значення) */
+  maxMB?: number
 }
 
-const MAX_BYTES = 8 * 1024 * 1024
 const EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']
 
-export const ApplicationForm: React.FC<Props> = ({ locale, vacancies, defaultVacancy }) => {
+export const ApplicationForm: React.FC<Props> = ({ locale, vacancies, defaultVacancy, maxMB = 8 }) => {
   const d = t(locale).form
   const [state, setState] = useState<ApplicationFormState>({ status: 'idle' })
   const [pending, startTransition] = useTransition()
@@ -32,7 +33,7 @@ export const ApplicationForm: React.FC<Props> = ({ locale, vacancies, defaultVac
     const file = data.get('resume')
     if (file instanceof File && file.size > 0) {
       const ext = (file.name.split('.').pop() || '').toLowerCase()
-      const fileError = file.size > MAX_BYTES ? d.errors.fileSize : !EXTENSIONS.includes(ext) ? d.errors.fileType : null
+      const fileError = file.size > maxMB * 1024 * 1024 ? d.errors.fileSize.replace('{max}', String(maxMB)) : !EXTENSIONS.includes(ext) ? d.errors.fileType : null
       if (fileError) {
         setState({ status: 'error', message: d.error, errors: { resume: fileError } })
         return
@@ -95,7 +96,7 @@ export const ApplicationForm: React.FC<Props> = ({ locale, vacancies, defaultVac
       <label className="field">
         <span>{d.resume}</span>
         <input name="resume" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-invalid={!!err.resume} />
-        <small className="muted">{d.resumeHint}</small>
+        <small className="muted">{d.resumeHint.replace('{max}', String(maxMB))}</small>
         {err.resume && <small className="field__error">{err.resume}</small>}
       </label>
 

@@ -2,6 +2,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { LinkFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { en } from '@payloadcms/translations/languages/en'
 import { uk } from '@payloadcms/translations/languages/uk'
 import path from 'path'
@@ -9,6 +10,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { canEdit } from './access'
 import { Applications } from './collections/Applications'
 import { Brands } from './collections/Brands'
 import { Inquiries } from './collections/Inquiries'
@@ -109,11 +111,23 @@ export default buildConfig({
   sharp,
   upload: {
     limits: {
-      // Загальний ліміт для медіатеки (відео); резюме окремо обмежені 8 МБ
+      // Загальний ліміт для медіатеки (відео); резюме обмежені окремо (RESUME_MAX_MB)
       fileSize: 200 * 1024 * 1024,
     },
   },
   plugins: [
-    // Тут можна підключити @payloadcms/storage-s3 для зберігання медіа в S3 / Cloudflare R2
+    // Хостинг без постійного диска (Vercel): фото й резюме зберігаються у Vercel Blob.
+    // Вмикається сам, коли задано BLOB_READ_WRITE_TOKEN; без токена файли лежать на диску сервера, як і раніше.
+    // Так само можна підключити @payloadcms/storage-s3 для S3 / Cloudflare R2.
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      collections: { media: true, resumes: true },
+      // випадковий суфікс у назві файлу: пряму адресу файлу в сховищі неможливо вгадати (важливо для резюме)
+      addRandomSuffix: true,
+      // великі фото й відео з адмінки вантажаться прямо в сховище (на Vercel запит до сервера обмежений 4,5 МБ);
+      // дозволено лише тим, хто може редагувати медіатеку
+      clientUploads: { access: ({ collectionSlug, req }) => collectionSlug === 'media' && canEdit(req.user, 'media') },
+    }),
   ],
 })

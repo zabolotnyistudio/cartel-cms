@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { RESUME_MAX_MB } from '../../../../collections/Resumes'
 import { ApplicationForm } from '../../../../components/site/ApplicationForm'
 import { hasRecruiter, RecruiterContacts } from '../../../../components/site/blocks/data'
 import { SiteRichText } from '../../../../components/site/SiteRichText'
@@ -114,6 +115,7 @@ export default async function VacanciesPage({ params, searchParams }: Props) {
             locale={locale}
             vacancies={vacancies.docs.map((v) => ({ id: v.id, title: v.title }))}
             defaultVacancy={vacancy}
+            maxMB={RESUME_MAX_MB}
           />
         </div>
         {hasRecruiter(settings) && (

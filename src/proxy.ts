@@ -11,14 +11,15 @@ const TTL_MS = 60 * 1000
 let cache: { at: number; rules: Map<string, RedirectRule> } | null = null
 let loading: Promise<Map<string, RedirectRule>> | null = null
 
-const internalOrigin = () => process.env.INTERNAL_URL || `http://127.0.0.1:${process.env.PORT || 3000}`
+const internalOrigin = (request: NextRequest) =>
+  process.env.INTERNAL_URL || (process.env.VERCEL ? request.nextUrl.origin : `http://127.0.0.1:${process.env.PORT || 3000}`)
 
-const loadRedirects = async (): Promise<Map<string, RedirectRule>> => {
+const loadRedirects = async (request: NextRequest): Promise<Map<string, RedirectRule>> => {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.rules
   if (!loading) {
     loading = (async () => {
       try {
-        const res = await fetch(`${internalOrigin()}/api/redirects?limit=0&pagination=false&depth=0`, {
+        const res = await fetch(`${internalOrigin(request)}/api/redirects?limit=0&pagination=false&depth=0`, {
           cache: 'no-store',
           signal: AbortSignal.timeout(3000),
         })
@@ -56,7 +57,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return adminLanguage(request)
 
-  const rules = await loadRedirects()
+  const rules = await loadRedirects(request)
   if (rules.size) {
     const rule = rules.get(normalizePath(pathname))
     if (rule) {

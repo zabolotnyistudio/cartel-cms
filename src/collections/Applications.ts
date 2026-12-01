@@ -54,7 +54,7 @@ const notifyHR: CollectionAfterChangeHook = async ({ doc, operation, req }) => {
         <p><b>Вакансія:</b> ${escapeHTML(vacancyTitle)}</p>
         <p><b>Ім’я:</b> ${escapeHTML(doc.name)}</p>
         <p><b>Телефон:</b> <a href="tel:${escapeHTML(doc.phone)}">${escapeHTML(doc.phone)}</a></p>
-        <p><b>Резюме:</b> ${attachments.length ? 'у вкладенні' : 'не додано'}</p>
+        <p><b>Резюме:</b> ${attachments.length ? 'у вкладенні' : resumeID ? 'додано — відкрийте заявку в адмінці' : 'не додано'}</p>
         <p><a href="${adminURL}">Відкрити заявку в адмінці</a></p>`,
       attachments,
     })

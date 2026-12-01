@@ -2,7 +2,7 @@
 
 import { ValidationError } from 'payload'
 
-import { RESUME_EXTENSIONS, RESUME_MAX_BYTES, RESUME_MIME_TYPES } from '../../../../collections/Resumes'
+import { RESUME_EXTENSIONS, RESUME_MAX_BYTES, RESUME_MAX_MB, RESUME_MIME_TYPES } from '../../../../collections/Resumes'
 import { t } from '../../../../lib/i18n'
 import { getPayloadClient } from '../../../../lib/payload'
 import { isRateLimited } from '../../../../lib/rateLimit'
@@ -76,7 +76,7 @@ export async function submitApplication(
   if (file && typeof file === 'object' && 'arrayBuffer' in file && file.size > 0) {
     const ext = (file.name.split('.').pop() || '').toLowerCase()
     if (file.size > RESUME_MAX_BYTES) {
-      errors.resume = d.errors.fileSize
+      errors.resume = d.errors.fileSize.replace('{max}', String(RESUME_MAX_MB))
     } else if (!RESUME_EXTENSIONS.includes(ext) || (file.type && !RESUME_MIME_TYPES.includes(file.type) && file.type !== 'application/octet-stream')) {
       errors.resume = d.errors.fileType
     } else {

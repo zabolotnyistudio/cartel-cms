@@ -8,7 +8,12 @@ import { notFoundIfMissing } from '../utilities/uploadHandlers'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-export const RESUME_MAX_BYTES = 8 * 1024 * 1024
+/**
+ * Максимальний розмір резюме, МБ. За замовчуванням 8; на Vercel — 4, бо платформа не приймає запити понад 4,5 МБ.
+ * Можна задати змінною RESUME_MAX_MB.
+ */
+export const RESUME_MAX_MB = Number(process.env.RESUME_MAX_MB) > 0 ? Number(process.env.RESUME_MAX_MB) : process.env.VERCEL ? 4 : 8
+export const RESUME_MAX_BYTES = RESUME_MAX_MB * 1024 * 1024
 
 export const RESUME_MIME_TYPES = [
   'application/pdf',
@@ -45,7 +50,7 @@ export const Resumes: CollectionConfig = {
       ({ args, operation }) => {
         if ((operation === 'create' || operation === 'update') && args.req?.file) {
           if (args.req.file.size > RESUME_MAX_BYTES) {
-            throw new APIError('Файл завеликий (максимум 8 МБ). File is too large (max 8 MB).', 400, null, true)
+            throw new APIError(`Файл завеликий (максимум ${RESUME_MAX_MB} МБ). File is too large (max ${RESUME_MAX_MB} MB).`, 400, null, true)
           }
         }
         return args
