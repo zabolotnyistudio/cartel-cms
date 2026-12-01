@@ -121,6 +121,8 @@ export default buildConfig({
     // Так само можна підключити @payloadcms/storage-s3 для S3 / Cloudflare R2.
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      // службове поле плагіна є в схемі бази завжди — тож міграції однакові і з хмарним сховищем, і без нього
+      alwaysInsertFields: true,
       token: process.env.BLOB_READ_WRITE_TOKEN,
       collections: { media: true, resumes: true },
       // випадковий суфікс у назві файлу: пряму адресу файлу в сховищі неможливо вгадати (важливо для резюме)
