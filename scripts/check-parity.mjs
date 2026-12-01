@@ -231,8 +231,11 @@ try {
   check('Текст: посилання «/brands» отримує мову, зовнішнє — нову вкладку', en.includes(`href="/en/brands">Custom ${S}</a>`) && h.includes(`href="https://example.org/y" target="_blank" rel="noopener noreferrer">Outer ${S}</a>`))
   check('Текст без фото: окремий варіант верстки', h.includes('text-image--noimg') && h.includes(`TI-N ${S}`))
   check('Велике фото: підпис і ширина «в контейнері»', h.includes(`Cap ${S}</figcaption>`))
-  const galleryOrder = [IMG5, IMG4, IMG3].map((m) => h.indexOf(`${m.filename.replace(/\.[a-z]+$/, '')}`, h.indexOf(`Gal ${S}`)))
-  check('Галерея: порядок фото як в адмінці', galleryOrder.every((i) => i > 0) && before(h.slice(h.indexOf(`Gal ${S}`)), IMG5.filename.replace(/\.[a-z]+$/, ''), IMG4.filename.replace(/\.[a-z]+$/, '')))
+  // шукаємо за назвою зменшеної копії: у хмарному сховищі назви файлів мають випадковий суфікс
+  const thumb = (m) => m.sizes?.card?.filename || m.filename
+  const galleryHTML = h.slice(h.indexOf(`Gal ${S}`))
+  const galleryOrder = [IMG5, IMG4, IMG3].map((m) => galleryHTML.indexOf(thumb(m)))
+  check('Галерея: порядок фото як в адмінці', galleryOrder.every((i) => i > 0) && galleryOrder[0] < galleryOrder[1] && galleryOrder[1] < galleryOrder[2], galleryOrder.join(','))
   check('Порожня галерея не показується', !h.includes(`GalEmpty ${S}`))
   check('Картки: 4 в ряд, вступ із переносом, фото, текст', h.includes('grid grid--4') && new RegExp(`CI1 ${S}\\nCI2 ${S}`).test(h) && h.includes(`<h3>C1 ${S}</h3>`) && h.includes(`CT ${S}`))
   check('Картка: посилання з текстом і мовою', new RegExp(`href="/uk/about">Go ${S}(<!-- -->)? →</a>`).test(h))
