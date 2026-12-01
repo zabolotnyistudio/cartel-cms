@@ -1,0 +1,10 @@
+node_modules
+.next
+media
+private
+.env
+.env.*
+*.db
+*.log
+.git
+CARTEL_TZ.pdf
